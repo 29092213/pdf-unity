@@ -13,8 +13,8 @@ h1{font:800 clamp(2.3rem,9vw,3.6rem)/1 'Bricolage Grotesque',sans-serif;letter-s
 .drop.over{box-shadow:6px 6px 0 var(--b),0 0 0 4px var(--ink)}
 .drop strong{font:800 1.35rem 'Bricolage Grotesque',sans-serif;margin-top:.6rem}
 .stage{perspective:900px;height:calc(var(--s)*1.5);width:100%;display:grid;place-items:center}
-.cube{width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;animation:turn 16s linear infinite}
-.drop.over .cube,.drop:hover .cube{animation-duration:3s}
+.cube{width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;animation:turn 30s linear infinite}
+.drop.over .cube,.drop:hover .cube{animation-duration:8s}
 .face{position:absolute;inset:0;display:grid;grid:repeat(3,1fr)/repeat(3,1fr);gap:calc(var(--s)*.035);padding:calc(var(--s)*.035);background:var(--ink);border-radius:calc(var(--s)*.07);backface-visibility:hidden}
 .face i{border-radius:calc(var(--s)*.03)}
 .f0{transform:translateZ(calc(var(--s)/2))}.f1{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
