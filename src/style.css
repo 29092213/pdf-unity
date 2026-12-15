@@ -57,3 +57,28 @@ h1{font:800 clamp(2.3rem,9vw,3.6rem)/1 'Bricolage Grotesque',sans-serif;letter-s
 .job.ok progress,.job.err progress{display:none}.job.ok p,.job.err p{margin:0}
 progress{width:100%;height:8px;accent-color:var(--y)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cube{transform:rotateX(-26deg) rotateY(-35deg)}}
+
+/* ---- Abas e quebra-cabeça ---- */
+.tabs{max-width:640px;margin:0 auto 1.2rem;display:flex;gap:.3rem;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:.3rem}
+.tab{flex:1;border:0;background:none;padding:.65rem;border-radius:13px;font:800 1rem 'Bricolage Grotesque',sans-serif;cursor:pointer;color:var(--ink);transition:background .15s,color .15s}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+[hidden]{display:none!important}
+.puzzle{--cols:3;--kp:6%;display:grid;grid-template-columns:repeat(var(--cols),1fr);padding:0 var(--kp) var(--kp) 0;margin:1.4rem 0 1.4rem}
+.piece{position:relative;aspect-ratio:1;display:block;--c:var(--y);--tc:var(--ink);transition:transform .15s}
+.piece svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.piece path{fill:var(--c);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pc{position:absolute;inset:22% 8% 8% 22%;display:flex;flex-direction:column;justify-content:center;gap:.2rem;overflow:hidden;color:var(--tc)}
+.pc b{font:800 .72rem/1.15 'Bricolage Grotesque',sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.pc small{font-size:.62rem;opacity:.85}
+.pb{display:flex;gap:.2rem;margin-top:.15rem}
+.pb button{width:1.5rem;height:1.5rem;padding:0;border-radius:6px;border:1.5px solid currentColor;background:rgba(255,255,255,.25);color:inherit;font:700 .8rem/1 'DM Sans',sans-serif;cursor:pointer}
+.p0{--c:var(--y);--tc:var(--ink)}.p1{--c:var(--b);--tc:#fff}.p2{--c:var(--r);--tc:#fff}
+.p3{--c:var(--g);--tc:#fff}.p4{--c:var(--o);--tc:var(--ink)}.p5{--c:var(--w);--tc:var(--ink)}
+.piece:not(.gap):hover{transform:translateY(-3px);z-index:2}
+.gap{cursor:pointer}
+.gap path{fill:rgba(255,255,255,.55);stroke:#9a9384;stroke-dasharray:5 4}
+.gap .plus{display:grid;place-items:center;font:800 1.8rem 'Bricolage Grotesque',sans-serif;color:#9a9384;padding-right:0}
+.gap:hover path,.puzzle.over .gap path{stroke:var(--b);fill:#fff}
+.gap:hover .plus{color:var(--b)}
+.win{animation:win .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d)}
+@keyframes win{40%{transform:scale(1.12) rotate(-3deg)}}

@@ -4,33 +4,51 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f4f1ea" />
-  <title>Cubo: converta arquivos num toque</title>
+  <title>Cubo: converta e junte arquivos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
 </head>
 <body>
   <header><span class="logo"><i></i>Cubo</span></header>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="convert" aria-selected="true">Converter</button>
+    <button class="tab" role="tab" data-tab="merge" aria-selected="false">Juntar PDFs</button>
+  </nav>
+
   <main>
-    <h1>Toque no cubo.<br>Escolha o formato.</h1>
-    <p class="lead">Converta PDF e vídeo direto no navegador. Nada sai do seu aparelho.</p>
+    <section id="v-convert">
+      <h1>Toque no cubo.<br>Escolha o formato.</h1>
+      <p class="lead">Converta PDF e vídeo direto no navegador. Nada sai do seu aparelho.</p>
 
-    <label class="drop" id="drop" tabindex="0">
-      <input id="pick" type="file" multiple accept="application/pdf,video/*,.pdf,.dav" hidden />
-      <div class="stage" aria-hidden="true"><div class="cube" id="cube"></div></div>
-      <strong>Toque para escolher</strong>
-      <span>ou arraste PDFs e vídeos aqui</span>
-    </label>
+      <label class="drop" id="drop" tabindex="0">
+        <input id="pick" type="file" multiple accept="application/pdf,video/*,.pdf,.dav" hidden />
+        <div class="stage" aria-hidden="true"><div class="cube" id="cube"></div></div>
+        <strong>Toque para escolher</strong>
+        <span>ou arraste PDFs e vídeos aqui</span>
+      </label>
 
-    <section id="tray" hidden>
-      <ol id="list"></ol>
-      <div class="row">
-        <button id="open" class="primary">Escolher formato</button>
-        <label class="ghost" for="pick">Adicionar</label>
-        <button id="clear" class="ghost">Limpar</button>
-      </div>
+      <section id="tray" hidden>
+        <ol id="list"></ol>
+        <div class="row">
+          <button id="open" class="primary">Escolher formato</button>
+          <label class="ghost" for="pick">Adicionar</label>
+          <button id="clear" class="ghost">Limpar</button>
+        </div>
+      </section>
+      <p class="note">DAV → MP4 funciona; MP4 → DAV não é possível (formato proprietário de DVR).</p>
     </section>
 
-    <p class="note">Vários PDFs? Escolha <b>Juntar</b> no cubo. DAV → MP4 funciona; MP4 → DAV não é possível (formato proprietário de DVR).</p>
+    <section id="v-merge" hidden>
+      <h1>Monte o<br>quebra-cabeça.</h1>
+      <p class="lead">Cada PDF é uma peça. Encaixe quantas quiser, ajuste a ordem com ‹ › e junte tudo no final.</p>
+      <input id="pick2" type="file" accept="application/pdf,.pdf" multiple hidden />
+      <div id="puzzle" class="puzzle"></div>
+      <div class="row">
+        <button id="m-go" class="primary" disabled>Adicione ao menos 2 PDFs</button>
+        <label class="ghost" for="pick2">Adicionar PDFs</label>
+        <button id="m-clear" class="ghost">Limpar</button>
+      </div>
+    </section>
   </main>
 
   <div id="wheel" class="wheel" hidden role="dialog" aria-label="Escolha o formato">

@@ -60,9 +60,9 @@ $('#pick').addEventListener('change', (e) => { const l = [...e.target.files]; e.
 $('#drop').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#pick').click(); } });
 $('#clear').onclick = () => { files = []; render(); };
 $('#open').onclick = () => openWheel();
-['dragover', 'dragenter'].forEach((ev) => window.addEventListener(ev, (e) => { e.preventDefault(); $('#drop').classList.add('over'); }));
-['dragleave', 'drop'].forEach((ev) => window.addEventListener(ev, () => $('#drop').classList.remove('over')));
-window.addEventListener('drop', (e) => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
+['dragover', 'dragenter'].forEach((ev) => window.addEventListener(ev, (e) => { e.preventDefault(); $('#drop').classList.add('over'); $('#puzzle').classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => window.addEventListener(ev, () => { $('#drop').classList.remove('over'); $('#puzzle').classList.remove('over'); }));
+window.addEventListener('drop', (e) => { e.preventDefault(); const l = [...e.dataTransfer.files]; tab === 'merge' ? addPuzzle(l) : addFiles(l); });
 
 /* ---------- Cubo de formatos ---------- */
 function openWheel() {
@@ -98,11 +98,11 @@ async function run(id) {
     job('Pronto! O download começou.', 100, 'ok');
   } catch (e) { job('Erro: ' + e.message, 0, 'err'); }
 }
-async function mergePdfs() {
+async function mergePdfs(list = files) {
   const out = await PDFDocument.create();
-  for (let i = 0; i < files.length; i++) {
-    job(`Juntando ${i + 1} de ${files.length}: ${files[i].name}`, (i / files.length) * 100);
-    const src = await PDFDocument.load(await files[i].arrayBuffer(), { ignoreEncryption: true });
+  for (let i = 0; i < list.length; i++) {
+    job(`Juntando ${i + 1} de ${list.length}: ${list[i].name}`, (i / list.length) * 100);
+    const src = await PDFDocument.load(await list[i].arrayBuffer(), { ignoreEncryption: true });
     (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
   }
   save(new Blob([await out.save()], { type: 'application/pdf' }), 'unido.pdf');
@@ -179,3 +179,51 @@ async function toVideo(file, fmt, i, total) {
   save(new Blob([data.buffer]), baseName(file) + '.' + fmt);
   await f.deleteFile(inName).catch(() => {}); await f.deleteFile(outName).catch(() => {});
 }
+
+/* ---------- Abas e quebra-cabeça ---------- */
+let tab = 'convert', puz = [];
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  $('#v-convert').hidden = tab !== 'convert'; $('#v-merge').hidden = tab !== 'merge';
+}));
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SHAPE = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0,0 H38 A13 13 0 1 0 62,0 H100 V38 A13 13 0 1 1 100,62 V100 H62 A13 13 0 1 1 38,100 H0 V62 A13 13 0 1 0 0,38 Z"/></svg>';
+function renderPuzzle(win = false) {
+  const cols = innerWidth < 480 ? 2 : 3, n = puz.length, total = Math.max(6, Math.ceil((n + 1) / cols) * cols);
+  const pz = $('#puzzle'); pz.style.setProperty('--cols', cols); pz.style.setProperty('--kp', cols === 2 ? '9%' : '6%');
+  let h = '';
+  for (let i = 0; i < total; i++) {
+    if (i < n) {
+      const f = puz[i];
+      h += `<div class="piece p${i % 6}${win ? ' win' : ''}" style="--d:${i * 60}ms">${SHAPE}<div class="pc"><b>${esc(f.name)}</b><small>${f.pages ? f.pages + ' pág · ' : ''}${mb(f.size)}</small>
+        <div class="pb"><button data-a="l" data-i="${i}" aria-label="Mover para trás">‹</button><button data-a="rm" data-i="${i}" aria-label="Remover">✕</button><button data-a="r" data-i="${i}" aria-label="Mover para frente">›</button></div></div></div>`;
+    } else h += `<label class="piece gap" for="pick2" aria-label="Adicionar PDF">${SHAPE}<span class="pc plus">+</span></label>`;
+  }
+  pz.innerHTML = h;
+  const go = $('#m-go'); go.disabled = n < 2;
+  go.textContent = n < 2 ? 'Adicione ao menos 2 PDFs' : `Juntar ${n} PDFs`;
+}
+function addPuzzle(list) {
+  const ok = list.filter((f) => kind(f) === 'pdf');
+  if (!ok.length) return job('Aqui só entram PDFs.', 0, 'err');
+  $('#job').hidden = true; puz.push(...ok); renderPuzzle();
+  ok.forEach((f) => f.arrayBuffer().then((b) => PDFDocument.load(b, { ignoreEncryption: true })).then((d) => { f.pages = d.getPageCount(); renderPuzzle(); }).catch(() => {}));
+}
+$('#pick2').addEventListener('change', (e) => { const l = [...e.target.files]; e.target.value = ''; addPuzzle(l); });
+$('#puzzle').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, a = b.dataset.a;
+  if (a === 'rm') puz.splice(i, 1);
+  if (a === 'l' && i > 0) [puz[i - 1], puz[i]] = [puz[i], puz[i - 1]];
+  if (a === 'r' && i < puz.length - 1) [puz[i + 1], puz[i]] = [puz[i], puz[i + 1]];
+  renderPuzzle();
+});
+$('#m-clear').onclick = () => { puz = []; renderPuzzle(); };
+$('#m-go').onclick = async () => {
+  $('#m-go').disabled = true;
+  try { await mergePdfs(puz); job('Quebra-cabeça montado! O download começou.', 100, 'ok'); renderPuzzle(true); }
+  catch (e) { job('Erro ao juntar: ' + e.message, 0, 'err'); renderPuzzle(); }
+};
+matchMedia('(max-width:479px)').addEventListener('change', () => renderPuzzle());
+renderPuzzle();
