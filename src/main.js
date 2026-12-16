@@ -1,4 +1,5 @@
 import './style.css';
+import { initPages } from './pages.js';
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -62,7 +63,7 @@ $('#clear').onclick = () => { files = []; render(); };
 $('#open').onclick = () => openWheel();
 ['dragover', 'dragenter'].forEach((ev) => window.addEventListener(ev, (e) => { e.preventDefault(); $('#drop').classList.add('over'); $('#puzzle').classList.add('over'); }));
 ['dragleave', 'drop'].forEach((ev) => window.addEventListener(ev, () => { $('#drop').classList.remove('over'); $('#puzzle').classList.remove('over'); }));
-window.addEventListener('drop', (e) => { e.preventDefault(); const l = [...e.dataTransfer.files]; tab === 'merge' ? addPuzzle(l) : addFiles(l); });
+window.addEventListener('drop', (e) => { e.preventDefault(); const l = [...e.dataTransfer.files]; tab === 'pages' ? pages.add(l) : tab === 'merge' ? addPuzzle(l) : addFiles(l); });
 
 /* ---------- Cubo de formatos ---------- */
 function openWheel() {
@@ -185,7 +186,7 @@ let tab = 'convert', puz = [];
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
   tab = b.dataset.tab;
   document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-  $('#v-convert').hidden = tab !== 'convert'; $('#v-merge').hidden = tab !== 'merge';
+  $('#v-convert').hidden = tab !== 'convert'; $('#v-merge').hidden = tab !== 'merge'; $('#v-pages').hidden = tab !== 'pages';
 }));
 const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SHAPE = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0,0 H38 A13 13 0 1 0 62,0 H100 V38 A13 13 0 1 1 100,62 V100 H62 A13 13 0 1 1 38,100 H0 V62 A13 13 0 1 0 0,38 Z"/></svg>';
@@ -227,3 +228,5 @@ $('#m-go').onclick = async () => {
 };
 matchMedia('(max-width:479px)').addEventListener('change', () => renderPuzzle());
 renderPuzzle();
+
+const pages = initPages({ $, job, save, esc, SHAPE });

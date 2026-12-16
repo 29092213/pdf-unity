@@ -1,6 +1,6 @@
 # Oficina de Arquivos
 
-Juntar PDFs (quantos quiser, com ordenação), PDF → DOCX/ODS/TXT e conversão de vídeo (DAV → MP4, MP4 → AVI/MKV/MOV/WebM/MP3).
+Juntar PDFs (quantos quiser, com ordenação), PDF → DOCX/ODS/TXT aba Desmontar (dividir, extrair, girar, reordenar, PDF ↔ imagens, comprimir, destravar PDF com senha) e conversão de vídeo (DAV → MP4, MP4 → AVI/MKV/MOV/WebM/MP3).
 Tudo roda no navegador: sem backend, sem limite de upload do Vercel.
 
 ## Rodar local

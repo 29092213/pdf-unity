@@ -13,6 +13,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="convert" aria-selected="true">Converter</button>
     <button class="tab" role="tab" data-tab="merge" aria-selected="false">Juntar PDFs</button>
+    <button class="tab" role="tab" data-tab="pages" aria-selected="false">Desmontar</button>
   </nav>
 
   <main>
@@ -49,11 +50,25 @@
         <button id="m-clear" class="ghost">Limpar</button>
       </div>
     </section>
+
+    <section id="v-pages" hidden>
+      <h1>Desmonte.<br>Remonte.</h1>
+      <p class="lead">Cada página vira uma peça, e a cor mostra de qual arquivo ela veio. Gire, reordene, toque para marcar e escolha como montar de volta. Aceita PDF, PNG e JPG.</p>
+      <input id="pick3" type="file" accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg" multiple hidden />
+      <div id="pgrid" class="puzzle"></div>
+      <div class="row">
+        <button id="pg-go" class="primary" disabled>Adicione PDFs ou imagens</button>
+        <label class="ghost" for="pick3">Adicionar</label>
+        <button id="pg-clear" class="ghost">Limpar</button>
+      </div>
+      <p class="note">LEVE e P&amp;B transformam as páginas em imagem: o arquivo encolhe, mas o texto deixa de ser selecionável. PDFs com senha pedem a senha ao abrir e saem destravados (também como imagem).</p>
+    </section>
   </main>
 
   <div id="wheel" class="wheel" hidden role="dialog" aria-label="Escolha o formato">
     <div class="box"><div id="w-svg"></div><p id="w-cap"></p></div>
   </div>
+  <div id="wheel2" class="wheel" hidden role="dialog" aria-label="Como montar"><div class="box"><div id="w2-svg"></div><p id="w2-cap"></p></div></div>
   <div id="job" class="job" hidden><p id="job-t"></p><progress id="job-p" max="100" value="0"></progress></div>
   <script type="module" src="/src/main.js"></script>
 </body>

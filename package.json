@@ -8,6 +8,7 @@
     "@ffmpeg/ffmpeg": "0.12.10",
     "@ffmpeg/util": "0.12.1",
     "docx": "8.5.0",
+    "fflate": "0.8.2",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "4.4.168",
     "xlsx": "0.18.5"
